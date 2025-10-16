@@ -9,6 +9,8 @@ from app.models.poll_decision import PollDecision
 from app.models.rule_definition import RuleDefinition
 from app.models.rule_suggestion import RuleSuggestion
 from app.models.stability_check import StabilityCheck
+from app.models.user_feedback import UserFeedback
+from app.models.csv_batch_job import CSVBatchJob
 
 __all__ = [
     "User",
@@ -20,4 +22,6 @@ __all__ = [
     "RuleDefinition",
     "RuleSuggestion",
     "StabilityCheck",
+    "UserFeedback",
+    "CSVBatchJob",
 ]
