@@ -20,7 +20,7 @@ class CSVBatchJobResponse(BaseModel):
     """CSV batch job response schema."""
 
     id: UUID
-    user_id: UUID
+    user_id: Optional[UUID] = None
     filename: str
     status: str
     total_rows: int

@@ -7,9 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.db.base import get_db
-from app.dependencies import get_current_user
 from app.models.rule_definition import RuleDefinition, RuleStatus, RuleType
-from app.models.user import User
 
 router = APIRouter()
 
@@ -22,7 +20,6 @@ def list_rules(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """List rules with filtering and pagination."""
     query = db.query(RuleDefinition)
@@ -49,7 +46,6 @@ def list_rules(
 def get_rule(
     rule_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """Get rule details."""
     rule = db.query(RuleDefinition).filter(RuleDefinition.id == rule_id).first()

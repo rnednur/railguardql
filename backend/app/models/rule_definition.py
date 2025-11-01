@@ -39,7 +39,7 @@ class RuleDefinition(BaseModel):
     status = Column(Enum(RuleStatus), default=RuleStatus.DRAFT, nullable=False)
     description = Column(Text)
     version = Column(Integer, default=1, nullable=False)
-    created_by = Column(UUID(as_uuid=True), ForeignKey("railguardql.users.id"), nullable=False)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("railguardql.users.id"), nullable=True)
     updated_by = Column(UUID(as_uuid=True), ForeignKey("railguardql.users.id"), nullable=True)
 
     # Relationships

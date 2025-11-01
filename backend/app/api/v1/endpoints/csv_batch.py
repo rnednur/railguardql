@@ -7,8 +7,6 @@ from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File,
 from sqlalchemy.orm import Session
 
 from app.db.base import get_db
-from app.dependencies import get_current_user
-from app.models.user import User
 from app.schemas.csv_batch import (
     CSVBatchJobResponse,
     CSVBatchJobListResponse
@@ -24,7 +22,6 @@ async def upload_csv(
     file: UploadFile = File(...),
     include_user_feedback: bool = Form(default=False),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """
     Upload a CSV file for batch processing through the framework.
@@ -57,20 +54,20 @@ async def upload_csv(
 
         # Create batch job
         batch_job = csv_service.create_batch_job(
-            user_id=current_user.id,
+            user_id=None,
             filename=file.filename,
             total_rows=len(rows)
         )
 
         # Start async processing
         # TODO: In production, use Celery task:
-        # process_csv_batch_task.delay(str(batch_job.id), rows, str(current_user.id), include_user_feedback)
+        # process_csv_batch_task.delay(str(batch_job.id), rows, None, include_user_feedback)
 
         # For now, call synchronously (should be async in production)
         process_csv_batch(
             str(batch_job.id),
             rows,
-            str(current_user.id),
+            None,
             include_user_feedback
         )
 
@@ -97,20 +94,12 @@ def list_batch_jobs(
     offset: int = 0,
     user_id: Optional[UUID] = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    """
-    List CSV batch jobs.
-
-    Users can only see their own jobs unless they are admins.
-    """
+    """List CSV batch jobs."""
     csv_service = CSVProcessorService(db)
 
-    # Non-admin users can only see their own jobs
-    filter_user_id = user_id if current_user.role.value == "admin" else current_user.id
-
     jobs, total = csv_service.list_batch_jobs(
-        user_id=filter_user_id,
+        user_id=user_id,
         limit=limit,
         offset=offset
     )
@@ -122,7 +111,6 @@ def list_batch_jobs(
 def get_batch_job(
     job_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """Get details of a specific batch job."""
     csv_service = CSVProcessorService(db)
@@ -132,13 +120,6 @@ def get_batch_job(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Batch job {job_id} not found"
-        )
-
-    # Check permissions
-    if batch_job.user_id != current_user.id and current_user.role.value != "admin":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You don't have permission to access this batch job"
         )
 
     return batch_job

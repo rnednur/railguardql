@@ -98,7 +98,7 @@ class PollRoundResponse(BaseModel):
     winner_id: UUID
     winner_explanation: List[str]
     created_at: datetime
-    created_by: UUID
+    created_by: Optional[UUID] = None
     playbook_version: int
     ruleset_version: int
 

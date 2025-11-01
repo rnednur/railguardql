@@ -7,7 +7,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.base import get_db
-from app.dependencies import get_current_user
 from app.models.catalog import Catalog
 from app.models.poll_candidate import PollCandidate
 from app.models.poll_decision import PollDecision
@@ -34,7 +33,6 @@ router = APIRouter()
 async def generate_sql_multi(
     request: GenerateSqlMultiRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """
     Generate 3 SQL candidates with scoring.
@@ -64,7 +62,7 @@ async def generate_sql_multi(
         diversity_config=diversity_config.model_dump(),
         seeds=diversity_config.decoding.get("seeds", [42, 43, 44]),
         status=PollStatus.GENERATING,
-        created_by=current_user.id,
+        created_by=None,
     )
     db.add(poll_round)
     db.flush()
@@ -165,7 +163,7 @@ async def generate_sql_multi(
         winner_id=winner_record.id,
         winner_explanation=explanation,
         created_at=poll_round.created_at,
-        created_by=current_user.id,
+        created_by=None,
         playbook_version=poll_round.playbook_version,
         ruleset_version=poll_round.ruleset_version,
     )
@@ -176,7 +174,6 @@ async def submit_feedback(
     poll_id: UUID,
     request: SubmitFeedbackRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """
     Submit user feedback and get rule suggestions.
@@ -216,7 +213,7 @@ async def submit_feedback(
         user_selected_candidate_id=request.user_selected_candidate_id,
         user_comment=request.user_comment,
         edited_sql=request.edited_sql,
-        created_by=current_user.id,
+        created_by=None,
     )
     db.add(decision)
 
@@ -248,7 +245,6 @@ async def submit_feedback(
 async def get_poll(
     poll_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """Get poll round details."""
     poll_round = (

@@ -7,9 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.base import get_db
-from app.dependencies import get_current_user
 from app.models.catalog import Catalog
-from app.models.user import User
 
 router = APIRouter()
 
@@ -17,7 +15,6 @@ router = APIRouter()
 @router.get("/")
 def list_catalogs(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """List all catalogs."""
     catalogs = db.query(Catalog).all()
@@ -28,7 +25,6 @@ def list_catalogs(
 def get_catalog(
     catalog_id: UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     """Get catalog details."""
     catalog = db.query(Catalog).filter(Catalog.id == catalog_id).first()

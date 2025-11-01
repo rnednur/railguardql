@@ -19,7 +19,7 @@ class UserFeedbackResponse(BaseModel):
     """User feedback response schema."""
 
     id: UUID
-    user_id: UUID
+    user_id: Optional[UUID] = None
     feedback_type: str
     content: str
     extra_data: Dict[str, Any]

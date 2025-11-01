@@ -18,7 +18,7 @@ class PollDecision(BaseModel):
     user_selected_candidate_id = Column(UUID(as_uuid=True), ForeignKey("railguardql.poll_candidates.id"), nullable=True)
     user_comment = Column(Text, nullable=True)
     edited_sql = Column(Text, nullable=True)
-    created_by = Column(UUID(as_uuid=True), ForeignKey("railguardql.users.id"), nullable=False)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("railguardql.users.id"), nullable=True)
 
     # Relationships
     poll_round = relationship("PollRound", back_populates="decision")

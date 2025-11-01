@@ -30,7 +30,7 @@ class PollRound(BaseModel):
     diversity_config = Column(JSON, nullable=False)
     seeds = Column(ARRAY(Integer))
     status = Column(Enum(PollStatus), default=PollStatus.GENERATING, nullable=False)
-    created_by = Column(UUID(as_uuid=True), ForeignKey("railguardql.users.id"), nullable=False)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("railguardql.users.id"), nullable=True)
 
     # Relationships
     catalog = relationship("Catalog", back_populates="poll_rounds")
